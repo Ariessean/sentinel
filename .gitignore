@@ -1,0 +1,6 @@
+.env
+.env.*
+backend/.env
+backend/.env.production
+webapp/.env
+webapp/.env.production

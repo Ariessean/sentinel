@@ -1,0 +1,245 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Automation {
+  id          String   @id @default(cuid())
+  orgId       String?
+  name        String
+  slug        String   @unique
+  description String?
+  schedule    String
+  status      String   @default("idle") // idle | running | success | failed
+  lastRunAt   DateTime?
+  nextRunAt   DateTime?
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  runs        AutomationRun[]
+}
+
+model AutomationRun {
+  id            String    @id @default(cuid())
+  automationId  String
+  automation    Automation @relation(fields: [automationId], references: [id])
+  orgId         String?
+  status        String    // running | success | failed | cancelled
+  startedAt     DateTime  @default(now())
+  completedAt   DateTime?
+  durationMs    Int?
+  result        String?   // JSON string
+  errorMessage  String?
+  triggeredBy   String    @default("cron") // cron | manual | system
+  createdAt     DateTime  @default(now())
+}
+
+model AgentLoop {
+  id              String   @id @default(cuid())
+  orgId           String?
+  agentName       String   @unique
+  loopType        String
+  status          String   @default("stopped") // running | stopped | error
+  intervalMinutes Int      @default(60)
+  lastRunAt       DateTime?
+  nextRunAt       DateTime?
+  config          String?  // JSON string
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Opportunity {
+  id             String   @id @default(cuid())
+  orgId          String?
+  source         String   @default("mock")
+  externalId     String?  @unique
+  title          String
+  agency         String
+  subTier        String?
+  naicsCode      String?
+  setAside       String?
+  location       String?
+  state          String?
+  ceilingValue   Float?
+  deadline       DateTime?
+  postedDate     String?
+  noticeType     String?
+  description    String?
+  samLink        String?
+  status         String   @default("open")
+  aiScore        Int?
+  scoreReasoning String?
+  rawData        String?  // JSON string
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ProposalPipeline {
+  id            String   @id @default(cuid())
+  orgId         String?
+  opportunityId String?
+  title         String
+  status        String   @default("active")
+  currentStage  String   @default("Review")
+  aiScore       Int?
+  dueDate       DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  stages        PipelineStage[]
+}
+
+model PipelineStage {
+  id         String   @id @default(cuid())
+  pipelineId String
+  pipeline   ProposalPipeline @relation(fields: [pipelineId], references: [id])
+  name       String
+  orderIndex Int
+  status     String   @default("pending") // pending | in_progress | complete | skipped
+  assignedTo String?
+  dueDate    DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  orgId     String?
+  userId    String?
+  title     String
+  message   String
+  type      String   @default("system") // opportunity | proposal | approval | compliance | system | agent
+  priority  String   @default("normal") // low | normal | high | urgent
+  read      Boolean  @default(false)
+  metadata  String?  // JSON string
+  createdAt DateTime @default(now())
+}
+
+model SystemHealth {
+  id            String   @id @default(cuid())
+  orgId         String?
+  serviceName   String   @unique
+  status        String   @default("healthy") // healthy | degraded | down | unknown
+  lastCheckedAt DateTime @default(now())
+  details       String?  // JSON string
+  createdAt     DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  orgId      String?
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   String?  // JSON string
+  createdAt  DateTime @default(now())
+}
+
+model Vendor {
+  id                     String    @id @default(cuid())
+  uei                    String    @unique
+  cageCode               String?
+  legalBusinessName      String
+  dbaName                String?
+  state                  String?
+  address                String?
+  pocName                String?
+  pocEmail               String?
+  pocPhone               String?
+  entityStatus           String?
+  registrationStart      DateTime?
+  registrationExpiration DateTime?
+  capabilityStatement    String?
+  totalAwardedAmount     Float?
+  awardCount             Int?
+  lastAwardDate          DateTime?
+  rawSamData             String?
+  lastUpdated            DateTime  @default(now())
+  createdAt              DateTime  @default(now())
+
+  naicsCodes         VendorNaics[]
+  certifications     VendorCertification[]
+  awards             VendorAward[]
+  opportunityMatches OpportunityVendorMatch[]
+}
+
+model VendorNaics {
+  id        String  @id @default(cuid())
+  vendorId  String
+  naics     String
+  isPrimary Boolean @default(false)
+  vendor    Vendor  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@index([naics])
+}
+
+model VendorCertification {
+  id       String @id @default(cuid())
+  vendorId String
+  type     String
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+}
+
+model VendorAward {
+  id                 String    @id @default(cuid())
+  vendorId           String
+  awardId            String?
+  awardAmount        Float?
+  awardDate          DateTime?
+  naicsCode          String?
+  agencyName         String?
+  description        String?
+  placeOfPerformance String?
+  vendor             Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@index([naicsCode])
+}
+
+model OpportunityVendorMatch {
+  id             String   @id @default(cuid())
+  opportunityId  String
+  vendorId       String
+  score          Float    @default(0)
+  scoreBreakdown String?
+  inTeamingList  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  vendor         Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([opportunityId, vendorId])
+  @@index([opportunityId])
+}
+
+model VendorSearchRun {
+  id          String   @id @default(cuid())
+  naicsCode   String
+  state       String?
+  setAsideType String?
+  keywords    String?
+  vendorCount Int      @default(0)
+  completedAt DateTime @default(now())
+
+  @@index([naicsCode, state, setAsideType])
+}
+
+model VendorSearchLog {
+  id          String   @id @default(cuid())
+  searchRunId String?
+  level       String
+  message     String
+  metadata    String?
+  createdAt   DateTime @default(now())
+
+  @@index([searchRunId])
+}
