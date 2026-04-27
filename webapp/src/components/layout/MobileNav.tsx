@@ -42,14 +42,12 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
       <div className="absolute inset-y-0 left-0 w-72 border-r border-border bg-popover shadow-2xl animate-in slide-in-from-left duration-200">
         {/* Header */}
         <div className="flex min-h-14 items-center justify-between border-b border-border px-5 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[#38BDF8] to-[#0EA5E9] flex items-center justify-center font-display text-sm font-extrabold text-[#080C14]">
-              S
-            </div>
-            <div>
-              <div className="font-display text-[13px] font-bold text-foreground tracking-[0.02em]">SENTINEL</div>
-              <div className="font-sans text-[10px] text-[#475569] tracking-[0.08em]">FEDERAL GROUP</div>
-            </div>
+          <div className="flex items-center">
+            <img
+              src="/sentinel-logo-dark.png"
+              alt="Sentinel Federal Group"
+              className="h-9 w-auto object-contain object-left"
+            />
           </div>
           <button
             onClick={() => onOpenChange(false)}
