@@ -113,10 +113,20 @@ export default function OpportunityScanner() {
               <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                 <Button
                   size="sm"
+                  variant="outline"
+                  className="gap-2 border-border/50 text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
+                  onClick={() => setScanOpen(true)}
+                >
+                  <Satellite className="h-3.5 w-3.5" /> Run Scan Now
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                <Button
+                  size="sm"
                   className="gap-2 bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#080C14] font-semibold"
                   onClick={() => setMatchOpen(true)}
                 >
-                  <Sparkles className="h-3.5 w-3.5" /> Run AI Match
+                  <Sparkles className="h-3.5 w-3.5" /> AI Match
                 </Button>
               </motion.div>
             </>

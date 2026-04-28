@@ -8,6 +8,13 @@ const envSchema = z.object({
   // Server Configuration
   PORT: z.string().optional().default("3000"),
   NODE_ENV: z.string().optional(),
+  // Supabase
+  SUPABASE_URL: z.string().optional(),
+  SUPABASE_SERVICE_KEY: z.string().optional(),
+  // SAM.gov
+  SAM_API_KEY: z.string().optional(),
+  // OpenAI
+  OPENAI_API_KEY: z.string().optional(),
 });
 
 /**

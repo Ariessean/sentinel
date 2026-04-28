@@ -265,6 +265,13 @@ seedDatabase().catch((err) => {
   console.error("[seed] Error during database seed:", err);
 });
 
+// Run Supabase DDL migrations on startup (idempotent — skips if tables exist)
+import("./lib/supabase-migrate").then(({ runEmailTablesMigration }) => {
+  runEmailTablesMigration().catch((err) => {
+    console.error("[migrate] Migration error:", err);
+  });
+});
+
 export default {
   port,
   fetch: app.fetch,

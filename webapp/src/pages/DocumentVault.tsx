@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { FileText, FolderLock, Cloud, ShieldCheck, FileBox, Building2, Download, Eye, Link2, Search, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
+import { UploadModal } from "@/components/modals/UploadModal";
 
 const stagger = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.04, delayChildren: 0.1 } } };
 const fadeUp = { hidden: { opacity: 0, y: 14, filter: "blur(4px)" }, visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { type: "spring" as const, stiffness: 180, damping: 22 } } };
@@ -44,6 +45,7 @@ const STATUS_STYLE: Record<FileEntry["status"], { color: string; bg: string }> =
 export default function DocumentVault() {
   const [selected, setSelected] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [uploadOpen, setUploadOpen] = useState(false);
   const visible = FILES.filter((f) => (!selected || f.bucket === selected) && (!search || f.name.toLowerCase().includes(search.toLowerCase())));
 
   return (
@@ -55,7 +57,7 @@ export default function DocumentVault() {
           description="Storage, indexing, and AI parsing across all proposal artifacts."
           actions={
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-              <Button size="sm" className="gap-2 bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#080C14] font-semibold">
+              <Button size="sm" className="gap-2 bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#080C14] font-semibold" onClick={() => setUploadOpen(true)}>
                 <Upload className="h-3.5 w-3.5" /> Upload
               </Button>
             </motion.div>
@@ -157,6 +159,7 @@ export default function DocumentVault() {
           </table>
         </div>
       </motion.div>
+      <UploadModal open={uploadOpen} onClose={() => setUploadOpen(false)} />
     </motion.div>
   );
 }
